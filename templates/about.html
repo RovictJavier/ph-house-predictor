@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us - PH House Price Predictor</title>
+
+<link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <style>
+        :root {
+            --primary: #e30613;
+            --secondary: #0038a8;
+            --accent: #d4af37;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #28a745;
+        }
+
+
+        /* Team Member Cards */
+.team-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.member-card {
+    background: #f0f7ff;
+    border-radius: 16px;
+    padding: 15px;
+    text-align: center;
+    width: 180px;
+    box-shadow: 0 4px 12px rgba(0, 56, 168, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.member-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 56, 168, 0.2);
+}
+
+.member-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    transition: transform 0.3s;
+}
+
+.member-photo:hover {
+    transform: scale(1.05);
+}
+
+.member-name {
+    font-size: 0.95rem;
+    color: var(--secondary);
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e6ed;
+        }
+        .logo-container {
+            margin-bottom: 15px;
+        }
+        .school-logo {
+            max-width: 120px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 2.0rem;
+            margin: 10px 0;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            transition: background 0.3s;
+        }
+        .back-btn:hover {
+            background: #002a7a;
+        }
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 16px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 10px;
+        }
+        .team-members {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .team-member {
+            background: #f0f7ff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 1rem;
+            color: var(--secondary);
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .metric-card {
+            background: #f8fbff;
+            border: 1px solid #d0e3f1;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+    </style>
+
+
+
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='school_logo.png') }}" alt="School Logo" class="school-logo">
+            </div>
+            <h1> About This Project</h1>
+            <a href="/" class="back-btn">← Back to Predictor</a>
+        </header>
+
+
+        
+
+        <div class="section">
+            <h2>📚 Project Overview</h2>
+            <p>
+                This web application was developed as a Machine Learning project by Computer Engineering students 
+                to predict residential property prices across the Philippines using real estate data and AI.
+            </p>
+        </div>
+
+        <div class="section">
+    <h2>👨‍💻 Team Members</h2>
+    <div class="team-members">
+        <!-- Rovict -->
+        <div class="member-card">
+            <img src="{{ url_for('static', filename='rovict.jpg') }}" alt="Rovict Abie Javier" class="member-photo">
+            <div class="member-name">Rovict Abie Javier</div>
+        </div>
+
+        <!-- Jacinth -->
+        <div class="member-card">
+            <img src="{{ url_for('static', filename='jacinth.jpg') }}" alt="Jacinth Jhon D. Flores" class="member-photo">
+            <div class="member-name">Jacinth Jhon D. Flores</div>
+        </div>
+
+        <!-- Shoan -->
+        <div class="member-card">
+            <img src="{{ url_for('static', filename='shoan.jpg') }}" alt="Shoan Ray Palitoc" class="member-photo">
+            <div class="member-name">Shoan Ray Palitoc</div>
+        </div>
+    </div>
+</div>
+
+        <div class="section">
+            <h2>🎓 Instructor</h2>
+            <p><strong>Engr. Jodie Ray Fernandez</strong></p>
+        </div>
+
+        <div class="section">
+    <h2>📊 Model Performance</h2>
+    <p>Our enhanced Random Forest model was trained on real Philippine housing data with outlier removal and log-transformed pricing. Performance metrics:</p>
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-label">R² Score</div>
+            <div class="metric-value">0.917</div>
+            <div class="metric-label">Explained Variance</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">MAE</div>
+            <div class="metric-value">₱5.39M</div>
+            <div class="metric-label">Mean Absolute Error</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">RMSE</div>
+            <div class="metric-value">₱15.98M</div>
+            <div class="metric-label">Root Mean Squared Error</div>
+        </div>
+    </div>
+    <p style="margin-top: 15px; font-size: 0.95rem; color: var(--gray);">
+        <em>Note: High absolute errors (MAE/RMSE) are expected due to the wide price range in Philippine real estate — 
+        from ₱500K condos to ₱200M luxury homes. The high R² (0.917) confirms the model captures price trends accurately 
+        relative to property features.</em>
+    </p>
+</div>
+
+        <div class="section">
+            <h2>🔬 Methodology</h2>
+            <p>Our machine learning pipeline follows these key steps:</p>
+            <ul>
+                <li><strong>Data Collection</strong> – Gathered Philippine housing listings with features like bedrooms, area, and coordinates.</li>
+                <li><strong>Data Cleaning</strong> – Removed missing prices, handled missing features using median/mode, and removed extreme outliers.</li>
+                <li><strong>Feature Engineering</strong> – Used numerical features: Bedrooms, Bathrooms, Floor Area, Land Area, Latitude, Longitude.</li>
+                <li><strong>Model Training</strong> – Trained a <strong>Random Forest Regressor</strong> (150 trees, max depth=20) to predict house prices in PHP (₱).</li>
+                <li><strong>Evaluation</strong> – Achieved strong performance with low RMSE and high R² score on test data.</li>
+                <li><strong>Deployment</strong> – Built a Flask web app with an interactive Leaflet map for user-friendly predictions.</li>
+            </ul>
+        </div>
+
+    
+
+        <div class="section">
+            <h2>⚙️ Technical Stack</h2>
+            <p><strong>Backend:</strong> Python, Flask, Scikit-learn, Pandas, NumPy</p>
+            <p><strong>Frontend:</strong> HTML, CSS, JavaScript, Leaflet.js</p>
+            <p><strong>Data:</strong> Philippine housing dataset (cleaned and preprocessed)</p>
+        </div>
+    </div>
+</body>
+</html>

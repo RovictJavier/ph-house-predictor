@@ -1,145 +1,533 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Philippine House Price Predictor</title>
+    <meta charset="UTF-8" />
+    <meta name="=viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PH House Price Predictor</title>
+    
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 600px;
-            margin: 40px auto;
-            padding: 20px;
-            background-color: #f9f9f9;
+        :root {
+            --primary: #e30613; /* Philippine red */
+            --primary-dark: #b0000f;
+            --primary-light: #f8d7da;
+            --secondary: #0038a8; /* Philippine blue */
+            --secondary-light: #cce5ff;
+            --accent: #d4af37; /* Gold */
+            --accent-glow: #ffd700;
+            --success: #28a745;
+            --error: #dc3545;
+            --dark: #212529;
+            --light: #ffffff;
+            --bg-gradient: linear-gradient(135deg, #e6f0ff 0%, #f5f7fa 100%);
         }
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        input[type="number"] {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+
+        * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #3498db;
+
+.map-note ol {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+.map-note li {
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 15px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 56, 168, 0.12);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .logo-text {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .about-btn {
+            background: linear-gradient(to right, var(--secondary), var(--accent));
             color: white;
             border: none;
-            border-radius: 4px;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
             cursor: pointer;
-            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 56, 168, 0.3);
         }
-        button:hover {
-            background-color: #2980b9;
+
+        .about-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 56, 168, 0.4);
+            filter: brightness(1.1);
         }
+
+        main {
+            padding: 20px 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(227, 6, 19, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 56, 168, 0.15);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            background: #fafbff;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(0, 56, 168, 0.15);
+            background: white;
+        }
+
+        /* Map Styling */
+        #property-map {
+            height: 380px;
+            width: 100%;
+            border-radius: 16px;
+            margin: 16px 0;
+            border: 2px solid #e9ecef;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.03);
+        }
+
+        .coords-box {
+            background: var(--secondary-light);
+            border: 2px dashed var(--secondary);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            margin-top: 16px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coords-box.active {
+            background: linear-gradient(135deg, #e6f0ff, #f0f7ff);
+            border-style: solid;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .coords-box.active::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212,175,55,0.2) 0%, transparent 70%);
+            animation: pulse 2s infinite;
+        }
+
+        .coords-label {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .coords-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--dark);
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            align-items: center;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .coord-unit {
+            font-size: 1rem;
+            color: var(--accent);
+            font-weight: 800;
+            text-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+        }
+
+        .map-note {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            text-align: center;
+            margin: 12px 0 18px;
+            font-weight: 500;
+            background: rgba(227, 6, 19, 0.05);
+            padding: 10px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, var(--primary), #c00010);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(227, 6, 19, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(227, 6, 19, 0.6);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(227, 6, 19, 0.4);
+        }
+
+        .btn.loading {
+            background: linear-gradient(to right, #6c757d, #495057);
+            cursor: not-allowed;
+        }
+
+        /* Result boxes */
+        .result, .error, #price-verdict {
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-top: 24px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
         .result {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #eaf2f8;
-            border-radius: 4px;
-            text-align: center;
-            font-size: 20px;
-            font-weight: bold;
-            color: #2c3e50;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #1b5e20;
+            border: 2px solid #a5d6a7;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.2);
         }
+
         .error {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #fadbd8;
-            border-radius: 4px;
-            text-align: center;
-            color: #c0392b;
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #b71c1c;
+            border: 2px solid #ef9a9a;
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
         }
-        .info {
-            font-size: 14px;
-            color: #7f8c8d;
-            margin-top: 10px;
+
+        #price-verdict {
+            font-size: 1.25rem;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            header { 
+                flex-direction: column; 
+                gap: 15px; 
+                border-radius: 0 0 12px 12px;
+            }
+            .logo-text { font-size: 1.6rem; }
+            #property-map { height: 280px; }
+            .card { padding: 22px; }
+            .btn { font-size: 1.1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .coords-value { font-size: 1rem; }
+            .coord-unit { font-size: 0.9rem; }
+            #property-map { height: 240px; }
         }
     </style>
 </head>
 <body>
-    <h1>🏠 Philippine House Price Predictor</h1>
-    <p class="info">Enter property details below to get an estimated market price based on recent Philippine listings.</p>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-text">Philippine House Price Predictor</span>
+            </div>
+            <a href="/about" class="about-btn">ℹ️ About Us</a>
+        </header>
 
-    <form id="predictionForm">
-        <div class="form-group">
-            <label for="bedrooms">Number of Bedrooms:</label>
-            <input type="number" id="bedrooms" name="bedrooms" min="1" max="10" step="1" required>
+        <main>
+            <div class="card">
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="bedrooms">🛏️ Bedrooms</label>
+                        <input type="number" id="bedrooms" name="bedrooms" min="1" max="10" value="3" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bathrooms">🚿 Bathrooms</label>
+                        <input type="number" id="bathrooms" name="bathrooms" min="1" max="10" value="2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="floor_area">📐 Floor Area (sqm)</label>
+                        <input type="number" id="floor_area" name="floor_area" min="10" max="5000" step="0.1" value="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="land_area">🌾 Land Area (sqm)</label>
+                        <input type="number" id="land_area" name="land_area" min="10" max="5000" step="0.1" value="150" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="actual_price">🏷️ Actual Listing Price (₱)</label>
+                        <input type="number" id="actual_price" name="actual_price" min="100000" placeholder="e.g., 5000000" step="10000">
+                        <p style="font-size: 0.85rem; color: var(--gray); margin-top: 6px;">
+                            Optional: Compare your listing price against AI prediction
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+    <label>📍 How to Use This App</label>
+    <div class="map-note" style="background: #f8f9fa; border-left: 4px solid var(--accent); text-align: left; padding: 12px; font-size: 0.92rem;">
+        <ol style="padding-left: 18px; margin: 8px 0;">
+            <li>Fill in property details (bedrooms, area, etc.)</li>
+            <li><strong>Click on the map</strong> to select the location in the Philippines</li>
+            <li><em>(Optional)</em> Enter the <strong>actual listing price</strong> to see if it’s <span style="color:var(--primary);">Overpriced</span>, <span style="color:var(--accent);">Fair</span>, or <span style="color:var(--success);">Cheap</span></li>
+            <li>Click <strong>“Predict & Analyze Price”</strong></li>
+        </ol>
+    </div>
+</div>
+
+<div class="form-group">
+    <label>📍 Select Property Location (Philippines Only)</label>
+    <div id="property-map"></div>
+    <div class="map-note">📌 Click on the map to set your property's location</div>
+    <div class="coords-box" id="coords-box">
+        <div class="coords-label">Selected Coordinates</div>
+        <div class="coords-value" id="coords-value">
+            <span id="lat-value">—</span><span class="coord-unit">N</span>
+            <span style="margin: 0 8px;">|</span>
+            <span id="lng-value">—</span><span class="coord-unit">E</span>
         </div>
+    </div>
+</div>
+                    <input type="hidden" id="latitude" name="latitude" required>
+                    <input type="hidden" id="longitude" name="longitude" required>
 
-        <div class="form-group">
-            <label for="bathrooms">Number of Bathrooms:</label>
-            <input type="number" id="bathrooms" name="bathrooms" min="1" max="10" step="1" required>
-        </div>
+                    <button type="submit" class="btn" id="predictBtn">Predict & Analyze Price</button>
+                </form>
 
-        <div class="form-group">
-            <label for="floor_area">Floor Area (sqm):</label>
-            <input type="number" id="floor_area" name="floor_area" min="1" max="5000" step="0.1" required>
-        </div>
+                <div id="result" class="result"></div>
+                <div id="error" class="error"></div>
+                <div id="price-verdict"></div>
+            </div>
+        </main>
+    </div>
 
-        <div class="form-group">
-            <label for="land_area">Land Area (sqm):</label>
-            <input type="number" id="land_area" name="land_area" min="1" max="5000" step="0.1" required>
-        </div>
-
-        <div class="form-group">
-            <label for="latitude">Latitude:</label>
-            <input type="number" id="latitude" name="latitude" step="0.000001" placeholder="e.g., 14.5823" required>
-        </div>
-
-        <div class="form-group">
-            <label for="longitude">Longitude:</label>
-            <input type="number" id="longitude" name="longitude" step="0.000001" placeholder="e.g., 121.1180" required>
-        </div>
-
-        <button type="submit">Predict Price</button>
-    </form>
-
-    <div id="result" style="display:none;" class="result"></div>
-    <div id="error" style="display:none;" class="error"></div>
-
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
+        // Map
+        const map = L.map('property-map').setView([12.8797, 121.7740], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        let marker = null;
+        const coordsBox = document.getElementById('coords-box');
+        const latValue = document.getElementById('lat-value');
+        const lngValue = document.getElementById('lng-value');
+        const predictBtn = document.getElementById('predictBtn');
+
+        map.on('click', function(e) {
+            const lat = e.latlng.lat.toFixed(6);
+            const lng = e.latlng.lng.toFixed(6);
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+            latValue.textContent = lat;
+            lngValue.textContent = lng;
+            coordsBox.classList.add('active');
+            
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng], { color: '#e30613' }).addTo(map)
+                .bindPopup(`<b>📍 Selected:</b><br>${lat}° N, ${lng}° E`).openPopup();
+        });
+
+        // Form submit with loading state and price analysis
         document.getElementById('predictionForm').addEventListener('submit', function(e) {
             e.preventDefault();
+            
+            if (!document.getElementById('latitude').value) {
+                showError("Please select a location on the map first!");
+                return;
+            }
+
+            // Show loading state
+            const originalText = predictBtn.textContent;
+            predictBtn.textContent = "Predicting...";
+            predictBtn.classList.add('loading');
+            predictBtn.disabled = true;
 
             const formData = new FormData(this);
-            const data = Object.fromEntries(formData);
-
-            // Clear previous results
-            document.getElementById('result').style.display = 'none';
-            document.getElementById('error').style.display = 'none';
-
             fetch('/predict', {
                 method: 'POST',
-                body: new URLSearchParams(data)
+                body: new URLSearchParams(Object.fromEntries(formData))
             })
-            .then(response => response.json())
-            .then(result => {
-                if (result.success) {
-                    document.getElementById('result').textContent = `Estimated Price: ${result.formatted_price}`;
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    // Show prediction
+                    document.getElementById('result').textContent = `AI Predicted Price: ${data.formatted_price}`;
                     document.getElementById('result').style.display = 'block';
+                    document.getElementById('error').style.display = 'none';
+
+                    // 🔥 PRICE ANALYSIS
+                    const actualPriceInput = document.getElementById('actual_price').value;
+                    const predictedPrice = data.prediction; // raw number
+                    const verdictBox = document.getElementById('price-verdict');
+                    
+                    if (actualPriceInput) {
+                        const actualPrice = parseFloat(actualPriceInput);
+                        const diffPercent = ((actualPrice - predictedPrice) / predictedPrice) * 100;
+                        let verdict = '';
+                        let color = '';
+                        let emoji = '';
+
+                        if (diffPercent > 20) {
+                            verdict = '🔴 OVERPRICED!';
+                            color = '#dc3545';
+                            emoji = '⚠️';
+                        } else if (diffPercent < -20) {
+                            verdict = '💰 CHEAP / BARGAIN!';
+                            color = '#198754';
+                            emoji = '🎉';
+                        } else {
+                            verdict = '🟢 FAIR PRICE';
+                            color = '#198754';
+                            emoji = '✅';
+                        }
+
+                        const formattedActual = new Intl.NumberFormat('en-PH', {
+                            style: 'currency',
+                            currency: 'PHP',
+                            minimumFractionDigits: 0
+                        }).format(actualPrice);
+
+                        verdictBox.innerHTML = `
+                            <div>Actual Price: ${formattedActual}</div>
+                            <div style="margin: 10px 0; font-size: 1.1rem;">${emoji} ${verdict}</div>
+                            <div style="font-size: 0.95rem; color: var(--gray);">
+                                AI suggests this property is ${diffPercent > 0 ? 'overpriced by' : 'underpriced by'} 
+                                <strong>${Math.abs(diffPercent).toFixed(1)}%</strong>
+                            </div>
+                        `;
+                        verdictBox.style.display = 'block';
+                        verdictBox.style.backgroundColor = color + '15';
+                        verdictBox.style.borderColor = color + '40';
+                        verdictBox.style.border = `2px solid ${color}40`;
+                    } else {
+                        verdictBox.style.display = 'none';
+                    }
                 } else {
-                    document.getElementById('error').textContent = `Error: ${result.error}`;
-                    document.getElementById('error').style.display = 'block';
+                    showError(data.error || "Prediction failed");
                 }
             })
-            .catch(error => {
-                document.getElementById('error').textContent = `Network Error: ${error.message}`;
-                document.getElementById('error').style.display = 'block';
+            .catch(err => showError("Network error: " + err.message))
+            .finally(() => {
+                // Restore button
+                predictBtn.textContent = originalText;
+                predictBtn.classList.remove('loading');
+                predictBtn.disabled = false;
             });
         });
+
+        function showError(msg) {
+            document.getElementById('error').textContent = "⚠️ " + msg;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('price-verdict').style.display = 'none';
+        }
     </script>
 </body>
 </html>
